@@ -13,6 +13,7 @@ import os
 
 from pgwidgets import tree_model
 from pgwidgets.defs import WIDGETS, CALLBACK_METHODS, WIDGET_METHODS, CONTAINER_METHODS
+from pgwidgets.tab_model import TAB_MOVE_CALLBACKS
 from pgwidgets.method_types import (
     classify_method, SETTER, GETTER, CHILD, ACTION, JS_ONLY,
     FIXED_SETTERS, CLEAR_RESETS, ITEM_LIST_CONFIG,
@@ -267,6 +268,12 @@ class Widget:
 
         # Child-close callbacks (e.g. MDI page-close)
         for action in CHILD_CLOSE_CALLBACKS:
+            if action in all_callbacks:
+                await session._listen(wid, action, lambda wid, *a: None)
+                self._auto_sync_actions.add(action)
+
+        # Tabs dragged by the user (TabWidget page-move/page-reorder)
+        for action in TAB_MOVE_CALLBACKS:
             if action in all_callbacks:
                 await session._listen(wid, action, lambda wid, *a: None)
                 self._auto_sync_actions.add(action)

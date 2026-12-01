@@ -82,6 +82,15 @@ common patterns:
    * - ``page-close``
      - TabWidget, StackWidget, MDIWidget
      - ``(child: Widget)``
+   * - ``page-move``
+     - TabWidget (destination)
+     - ``(src: TabWidget, child: Widget, index: int)``
+   * - ``page-reorder``
+     - TabWidget
+     - ``(child: Widget, index: int)``
+   * - ``page-detach``
+     - TabWidget
+     - ``(child: Widget, x: int, y: int)``
    * - ``child-added``
      - All containers
      - ``(child: Widget)``

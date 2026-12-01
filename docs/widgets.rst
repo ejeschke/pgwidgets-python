@@ -190,18 +190,53 @@ TabWidget
 
 Tabbed container.
 
-- **Options:** ``closable``, ``reorderable``, ``tab_position``
-- **Methods:** ``add_widget(child, options)``, ``show_widget(child)``,
+- **Options:** ``closable``, ``reorderable``, ``movable``,
+  ``detachable``, ``group``, ``tab_position``
+- **Methods:** ``add_widget(child, options)``,
+  ``insert_widget(index, child, options)``, ``move_tab(child, index)``,
+  ``move_tab_from(src, child, index)``, ``show_widget(child)``,
   ``close_widget(child)``, ``set_index(index)``, ``get_index()``,
   ``get_tab_id(child)``, ``get_child(tab_id)``, ``index_of(child)``,
   ``highlight_tab(child, bgcolor)``, ``set_tab_position(tabpos)``
-- **Callbacks:** ``child-added``, ``child-removed``, ``page-switch``, ``page-close``
+- **Callbacks:** ``child-added``, ``child-removed``, ``page-switch``,
+  ``page-close``, ``page-move``, ``page-reorder``, ``page-detach``
 
 .. code-block:: python
 
    tabs = Widgets.TabWidget(closable=True, tab_position="top")
    tabs.add_widget(panel1, {"title": "Tab 1"})
    tabs.add_widget(panel2, {"title": "Tab 2"})
+
+**Dragging tabs.**  With ``reorderable`` the user can drag a tab to
+another position in its tab bar.  With ``movable`` a tab can be dragged
+to another movable TabWidget of the same ``group`` (default ``0``).  With
+``detachable`` a tab can be dropped on the page background, outside of
+any window -- but only if a ``page-detach`` handler is registered, since
+the handler decides where the tab goes; the tab is not removed for it.
+A drop anywhere else cancels the drag.  See the pgwidgets-js
+documentation for the details.
+
+The session keeps its record of the tabs in step with every move, made
+in code or by the user, so a reconnecting browser gets the same tab order
+and current tab, and the other browsers of the session are shown the
+move.
+
+.. code-block:: python
+
+   left = Widgets.TabWidget(movable=True, detachable=True, group=1)
+   right = Widgets.TabWidget(movable=True, detachable=True, group=1)
+
+   def detach(child, x, y):
+       # give the detached tab a window of its own, where it was dropped
+       tabs = Widgets.TabWidget(movable=True, detachable=True, group=1)
+       top = Widgets.TopLevel(title="Detached", resizable=True)
+       top.set_widget(tabs)
+       left.remove(child)
+       tabs.add_widget(child, {"title": "Detached"})
+       top.set_position(x, y)
+       top.show()
+
+   left.on("page-detach", detach)
 
 StackWidget
 ~~~~~~~~~~~

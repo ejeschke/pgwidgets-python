@@ -29,6 +29,8 @@ from pgwidgets_js import get_static_path, get_remote_html
 from pgwidgets._json import JsonEncoder
 from pgwidgets.defs import WIDGETS
 from pgwidgets.sync.widget import Widget, build_all_widget_classes
+from pgwidgets.tab_model import (TAB_MOVE_CALLBACKS,
+                                 apply_tab_callback)
 from pgwidgets.method_types import (
     SPECIAL_SETTERS, FIXED_SETTERS,
     STATE_SYNC_CALLBACKS, STATE_SYNC_REQUIRES_OPTION,
@@ -618,6 +620,11 @@ class Session:
                 child._parent = None
                 self._push(wid, "close_child",
                            {"__wid__": child._wid})
+
+        # Tabs dragged by the user: keep the tab order, and tell the
+        # other browsers
+        if action in TAB_MOVE_CALLBACKS:
+            apply_tab_callback(self, wid, action, args)
 
         key = f"{wid}:{action}"
         handlers = self._callbacks.get(key)

@@ -1,6 +1,22 @@
 What's New
 ==========
 
+Recent changes — since ``v0.4.3``
+---------------------------------
+
+* TabWidget: tabs can be dragged between TabWidgets and detached, with
+  the new pgwidgets-js ``movable``, ``detachable`` and ``group`` options
+  and ``page-move``, ``page-reorder`` and ``page-detach`` callbacks.
+* The session follows every tab move, whether made in code
+  (``insert_widget()``, ``move_tab()``, ``move_tab_from()``, ``remove()``)
+  or by the user dragging a tab: tab order and the current tab are kept,
+  so a reconnecting browser gets the same layout, and the move is pushed
+  to the session's other browsers.
+* TabWidget ``insert_widget()`` inserts at the given position (it used to
+  be replayed at the end on reconnect).
+* These need the pgwidgets-js release after 0.4.3; the dependency floor
+  will be raised when it is out.
+
 Recent changes — since ``v0.4.2``
 ---------------------------------
 
