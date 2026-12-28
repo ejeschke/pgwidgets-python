@@ -4,6 +4,12 @@ What's New
 Recent changes — since ``v0.5.0``
 ---------------------------------
 
+* FileBrowser: the filters added with ``add_ext_filter()`` are now active
+  when the dialog opens (it used to show all files until the user chose a
+  filter).  With several categories, the first choice is all of them
+  combined; "All Files" is now the last one.
+* FileBrowser: ``set_mode("files")`` now lets the user select several
+  files; before, only ``mode="files"`` in the constructor did.
 * Requires pgwidgets-js >= 0.5.2.
 * MDIWidget: new ``closable`` option (default ``True``), for sub-windows
   without a close button.

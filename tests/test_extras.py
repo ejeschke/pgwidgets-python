@@ -110,3 +110,54 @@ def test_file_browser_directory_mode_after_navigating(tmp_path):
     assert fb._name_entry.get_text() == ""
     fb._accept()
     assert chosen == [str(tmp_path / "sub")]
+
+
+def _shown(fb):
+    return [row["name"] for row in fb._table._state["rows"]]
+
+
+def test_file_browser_filters(tmp_path):
+    """The filters are active from the start, all combined; the user can
+    choose one of them, or all files."""
+    (tmp_path / "sub").mkdir()
+    for name in ("a.csv", "b.OPE", "c.txt"):
+        (tmp_path / name).touch()
+    fb, _ = _file_browser("file", tmp_path)
+    fb.popup()
+    assert _shown(fb) == ["..", "sub", "a.csv", "b.OPE", "c.txt"]
+
+    # a single category: no combined choice
+    fb.add_ext_filter("CSV", ".csv")
+    fb.popup()
+    assert fb._filter_combo._state["_items"] == ["CSV (*.csv)", "All Files"]
+    assert _shown(fb) == ["..", "sub", "a.csv"]
+
+    fb.add_ext_filter("OPE", "ope")
+    fb.popup()
+    items = fb._filter_combo._state["_items"]
+    assert items == ["CSV, OPE", "CSV (*.csv)", "OPE (*.ope)", "All Files"]
+    assert fb._filter_combo.get_index() == 0
+    for idx, files in enumerate((["a.csv", "b.OPE"], ["a.csv"], ["b.OPE"],
+                                 ["a.csv", "b.OPE", "c.txt"])):
+        fb._on_filter_changed(idx, items[idx])
+        assert _shown(fb) == ["..", "sub"] + files
+
+    fb.clear_filters()
+    fb.popup()
+    assert fb._filter_combo._state["_items"] == ["All Files"]
+    assert "c.txt" in _shown(fb)
+
+
+def test_file_browser_set_mode_changes_selection(tmp_path):
+    """Several files can be selected after set_mode('files')."""
+    fb, _ = _file_browser("file", tmp_path)
+
+    def mode():
+        return fb._table._constructor_options["selection_mode"]
+    assert mode() == "single"
+    fb.set_mode("files")
+    assert mode() == "multiple"
+    assert [c[0] for c in fb._table_box._children] == [fb._table]
+    fb.set_mode("save")
+    assert mode() == "single"
+    assert [c[0] for c in fb._table_box._children] == [fb._table]

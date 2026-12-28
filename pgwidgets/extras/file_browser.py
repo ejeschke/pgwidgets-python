@@ -127,7 +127,10 @@ class FileBrowser(Callbacks):
         self._filename = None
         self._show_hidden = False
         self._filters = {}      # category -> [ext, ...]
-        self._active_filter = None  # None = all files
+        # What the filter combobox offers: (label, extensions), where
+        # extensions is None for all files.
+        self._filter_choices = [("All Files", None)]
+        self._active_filter = None  # extensions, or None = all files
         self._selected_names = []
 
         # Build the dialog (autoclose=False; we manage closing ourselves).
@@ -154,25 +157,11 @@ class FileBrowser(Callbacks):
         self._dialog.add_widget(path_bar, 0)
 
         # ── File table ──
-        # Icons are rendered at 14px — the SVG icons in
-        # pgwidgets_js/static/icons have a natural size around 100px
-        # so we explicitly downscale them for a comfortable row height.
-        self._table = W.TableView(
-            columns=[
-                {"label": "",         "key": "icon", "type": "icon",
-                 "icon_size": 14},
-                {"label": "Name",     "key": "name", "type": "string"},
-                {"label": "Size",     "key": "size", "type": "string"},
-                {"label": "Modified", "key": "modified", "type": "string"},
-            ],
-            selection_mode="multiple" if mode == "files" else "single",
-            alternate_row_colors=True,
-            sortable=True,
-        )
-        self._table.set_column_width("icon", 22)
-        self._table.on("activated", self._on_row_activated)
-        self._table.on("selected", self._on_row_selected)
-        self._dialog.add_widget(self._table, 1)
+        # In a box of its own, so that set_mode() can replace it.
+        self._table_box = W.VBox()
+        self._table = None
+        self._make_table(multiple=(mode == "files"))
+        self._dialog.add_widget(self._table_box, 1)
 
         # ── Bottom bar ──
         bottom = W.VBox(spacing=4)
@@ -222,12 +211,11 @@ class FileBrowser(Callbacks):
         return "Open"
 
     def set_mode(self, mode):
-        """Set the selection mode: 'file', 'files', 'directory', 'save'.
-
-        NOTE: whether several files can be selected in the list is set
-        when the browser is made (``mode='files'``).
-        """
+        """Set the selection mode: 'file', 'files', 'directory', 'save'."""
         self._mode = mode
+        multiple = (mode == "files")
+        if multiple != self._table_multiple:
+            self._make_table(multiple)
         self._btn_ok.set_text(self._ok_label(mode))
 
     def set_directory(self, path):
@@ -246,6 +234,9 @@ class FileBrowser(Callbacks):
 
     def add_ext_filter(self, category, file_ext):
         """Add a file extension filter.
+
+        The browser starts out showing the files that match any of the
+        filters; the user can choose a single category, or all files.
 
         Parameters
         ----------
@@ -275,15 +266,53 @@ class FileBrowser(Callbacks):
 
     # ── Internal ────────────────────────────────────────────────
 
+    def _make_table(self, multiple):
+        """Make the file table, replacing the one there is, if any: a
+        table's selection mode can only be set when it is made."""
+        if self._table is not None:
+            self._table_box.remove(self._table, destroy=True)
+        self._selected_names = []
+        self._table_multiple = multiple
+        # Icons are rendered at 14px — the SVG icons in
+        # pgwidgets_js/static/icons have a natural size around 100px
+        # so we explicitly downscale them for a comfortable row height.
+        self._table = self._W.TableView(
+            columns=[
+                {"label": "",         "key": "icon", "type": "icon",
+                 "icon_size": 14},
+                {"label": "Name",     "key": "name", "type": "string"},
+                {"label": "Size",     "key": "size", "type": "string"},
+                {"label": "Modified", "key": "modified", "type": "string"},
+            ],
+            selection_mode="multiple" if multiple else "single",
+            alternate_row_colors=True,
+            sortable=True,
+        )
+        self._table.set_column_width("icon", 22)
+        self._table.on("activated", self._on_row_activated)
+        self._table.on("selected", self._on_row_selected)
+        self._table_box.add_widget(self._table, 1)
+
     def _rebuild_filter_combo(self):
-        """Rebuild the filter combobox from current filters."""
-        self._filter_combo.clear()
-        self._filter_combo.append_text("All Files")
+        """Rebuild the filter combobox from current filters: first all of
+        them combined (if there are several), then each, then all files.
+        The first one becomes the active one."""
+        choices = []
         for category, exts in self._filters.items():
             ext_str = ", ".join(f"*.{e}" for e in exts)
-            self._filter_combo.append_text(f"{category} ({ext_str})")
+            choices.append((f"{category} ({ext_str})", exts))
+        if len(choices) > 1:
+            choices.insert(0, (", ".join(self._filters),
+                               [e for exts in self._filters.values()
+                                for e in exts]))
+        choices.append(("All Files", None))
+        self._filter_choices = choices
+
+        self._filter_combo.clear()
+        for label, _ in choices:
+            self._filter_combo.append_text(label)
         self._filter_combo.set_index(0)
-        self._active_filter = None
+        self._active_filter = choices[0][1]
 
     def _get_active_extensions(self):
         """Return the set of allowed extensions, or None for all."""
@@ -396,15 +425,8 @@ class FileBrowser(Callbacks):
 
     def _on_filter_changed(self, index, text):
         """Filter combobox selection changed."""
-        if index <= 0:
-            self._active_filter = None
-        else:
-            # Map combo index back to filter category
-            categories = list(self._filters.keys())
-            if index - 1 < len(categories):
-                self._active_filter = self._filters[categories[index - 1]]
-            else:
-                self._active_filter = None
+        if 0 <= index < len(self._filter_choices):
+            self._active_filter = self._filter_choices[index][1]
         self._populate()
 
     def _on_dialog_button(self, value):

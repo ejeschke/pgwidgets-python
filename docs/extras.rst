@@ -124,7 +124,7 @@ Methods
        suggest a default filename.
    * - ``set_mode(mode)``
      - Change the selection mode (``"file"``, ``"files"``,
-       ``"directory"``, or ``"save"``).
+       ``"directory"``, or ``"save"``).  Call it before ``popup()``.
    * - ``add_ext_filter(category, ext)``
      - Add a file-extension filter to the filter ComboBox at the
        bottom of the dialog.  Calling repeatedly with the same
@@ -133,6 +133,10 @@ Methods
            fb.add_ext_filter("Images", "png")
            fb.add_ext_filter("Images", "jpg")
            # Filter combo shows: "Images (*.png, *.jpg)"
+
+       The dialog starts out showing only the files that match a
+       filter.  With several categories, the ComboBox has first all of
+       them combined, then each one, then "All Files".
 
        Matching is case-insensitive on both the filter and the
        file extension, so a filter for ``"fits"`` matches
