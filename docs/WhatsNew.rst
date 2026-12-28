@@ -10,7 +10,7 @@ Recent changes — since ``v0.5.0``
   combined; "All Files" is now the last one.
 * FileBrowser: ``set_mode("files")`` now lets the user select several
   files; before, only ``mode="files"`` in the constructor did.
-* Requires pgwidgets-js >= 0.5.2.
+* Requires pgwidgets-js >= 0.5.3.
 * MDIWidget: new ``closable`` option (default ``True``), for sub-windows
   without a close button.
 * MDIWidget: **behavior change** -- ``page-close`` no longer closes the
