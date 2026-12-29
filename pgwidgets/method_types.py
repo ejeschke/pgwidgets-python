@@ -19,6 +19,7 @@ CHILD = "child"
 ACTION = "action"
 JS_ONLY = "js_only"
 
+from pgwidgets.state_model import STATE_CUSTOM_METHODS  # noqa: E402
 from pgwidgets.tab_model import TAB_CUSTOM_METHODS  # noqa: E402
 
 # -- Explicit overrides (take precedence over conventions) --
@@ -599,6 +600,9 @@ CUSTOM_METHODS = {
 
 # tab insertion and moves keep the tab order (see pgwidgets.tab_model)
 CUSTOM_METHODS.update(TAB_CUSTOM_METHODS)
+
+# state that depends on more than the last call (see pgwidgets.state_model)
+CUSTOM_METHODS.update(STATE_CUSTOM_METHODS)
 
 
 def _state_key_for_setter(method_name):

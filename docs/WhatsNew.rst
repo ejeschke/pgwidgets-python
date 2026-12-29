@@ -11,6 +11,23 @@ Recent changes — since ``v0.5.0``
 * FileBrowser: ``set_mode("files")`` now lets the user select several
   files; before, only ``mode="files"`` in the constructor did.
 * Requires pgwidgets-js >= 0.5.3.
+* SpinBox, Slider and Dial: ``get_value()`` now gives the value that the
+  browser shows: within the limits (also after ``set_limits()``), and
+  before the first change, when it was ``None``.
+* RadioButton: ``get_state()`` is now false for a button that has been
+  deselected by selecting another one of its group.
+* ComboBox: after deleting or inserting an item, ``get_text()`` and
+  ``get_index()`` agree with the browser.
+* GridBox: the session follows inserted, appended and deleted rows and
+  columns, and a widget that takes the place of another one in a cell, so
+  a reconnecting browser gets the same grid.  Deleting a row or column that
+  doesn't exist raises a ``ValueError``.
+* Box, VBox, HBox, ButtonBox and Dialog: ``insert_widget()`` keeps the
+  position of the child, which was lost when a browser reconnected.
+* Async sessions: fixed adding to a menu made by another one's
+  ``add_name()`` or ``add_menu()``, which raised an ``AttributeError``.
+* TabWidget, StackWidget and MDIWidget: ``set_index()`` with an index that
+  doesn't exist no longer changes what ``get_index()`` gives.
 * MDIWidget: new ``closable`` option (default ``True``), for sub-windows
   without a close button.
 * MDIWidget: **behavior change** -- ``page-close`` no longer closes the

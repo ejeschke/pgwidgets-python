@@ -578,3 +578,55 @@ class TestReconstructClosedChildren:
 
         assert self._added_children(s, mdi) == [lbl.wid], \
             "page-close alone should leave the sub-window to the application"
+
+
+class TestDependentState:
+    """State that depends on more than the last call (see
+    pgwidgets.state_model) is replayed as the browser showed it."""
+
+    def _calls(self, s, *methods):
+        s.start_recording()
+        s.reconstruct()
+        s.stop_recording()
+        return [(m["method"], m["args"]) for m in s._recorded
+                if m.get("type") == "call" and m["method"] in methods]
+
+    def test_limits_before_value(self):
+        s = _make_session()
+        W = s.get_widgets()
+        w = W.Slider(value=20)
+        w.set_value(30)
+        w.set_limits(0, 1000, 1)
+        w.set_value(500)
+        assert self._calls(s, "set_limits", "set_value") == [
+            ("set_limits", [0, 1000, 1]), ("set_value", [500])]
+
+    def test_box_order(self):
+        s = _make_session()
+        W = s.get_widgets()
+        box = W.VBox()
+        kids = [W.Label(t) for t in "abc"]
+        box.add_widget(kids[0], 0)
+        box.add_widget(kids[1], 1)
+        box.insert_widget(0, kids[2], 0)
+        a, b, c = [{"__wid__": kid.wid} for kid in kids]
+        assert self._calls(s, "add_widget", "insert_widget") == [
+            ("add_widget", [c, 0]), ("add_widget", [a, 0]),
+            ("add_widget", [b, 1])]
+
+    def test_grid(self):
+        s = _make_session()
+        W = s.get_widgets()
+        grid = W.GridBox(rows=2, columns=1)
+        kids = [W.Label(t) for t in "abc"]
+        grid.add_widget(kids[0], 0, 0)
+        grid.add_widget(kids[1], 1, 0)
+        grid.add_widget(kids[2], 1, 0)
+        grid.insert_row(0)
+        calls = self._calls(s, "add_widget", "insert_row", "set_rows")
+        assert calls == [
+            ("add_widget", [{"__wid__": kids[0].wid}, 1, 0]),
+            ("add_widget", [{"__wid__": kids[2].wid}, 2, 0])]
+        create = [m for m in s._recorded if m.get("type") == "create"
+                  and m["class"] == "GridBox"]
+        assert create[0]["args"] == [{"rows": 3, "columns": 1}]

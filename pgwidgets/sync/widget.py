@@ -13,6 +13,8 @@ import os
 
 from pgwidgets import tree_model
 from pgwidgets.defs import WIDGETS, CALLBACK_METHODS, WIDGET_METHODS, CONTAINER_METHODS
+from pgwidgets.state_model import (delete_item, settle_items,
+                                   store_setter_state)
 from pgwidgets.tab_model import TAB_MOVE_CALLBACKS
 from pgwidgets.method_types import (
     classify_method, SETTER, GETTER, CHILD, ACTION, JS_ONLY,
@@ -488,14 +490,7 @@ def _make_setter(method_name, param_names, state_key):
     """Create a method that stores state locally and sends to the browser."""
     def method(self, *args, **kwargs):
         args = _resolve_kwargs(method_name, param_names, args, kwargs)
-        # Store state: single param -> store value, multiple -> store tuple
-        if len(args) == 1:
-            self._state[state_key] = args[0]
-        else:
-            self._state[state_key] = args
-        # Mark as user-set so reconstruction knows to replay this key
-        # (callback-captured values for the same key don't get marked).
-        self._user_set_state.add(state_key)
+        store_setter_state(self, state_key, args)
         return self._call(method_name, *args)
     method.__name__ = method_name
     method.__qualname__ = f"Widget.{method_name}"
@@ -745,6 +740,7 @@ def _add_item_list_methods(attrs, item_cfg, all_methods):
                     idx = args[1] if len(args) > 1 else len(items)
                 items.insert(idx, text)
                 _auto_select_first_if_empty(self, was_empty, items)
+                settle_items(self, items)
                 return self._call(mn, *args)
             method.__name__ = mn
             return method
@@ -757,16 +753,7 @@ def _add_item_list_methods(attrs, item_cfg, all_methods):
             def method(self, *args, **kwargs):
                 args = _resolve_kwargs(mn, pn, args, kwargs)
                 items = self._state.get(key, [])
-                val = args[0]
-                if isinstance(val, int):
-                    if 0 <= val < len(items):
-                        items.pop(val)
-                else:
-                    # Delete by value (e.g. delete_alpha takes text)
-                    try:
-                        items.remove(val)
-                    except ValueError:
-                        pass
+                delete_item(self, items, args[0])
                 return self._call(mn, *args)
             method.__name__ = mn
             return method

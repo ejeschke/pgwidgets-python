@@ -29,6 +29,7 @@ from pgwidgets_js import get_static_path, get_remote_html
 from pgwidgets._json import JsonEncoder
 from pgwidgets.defs import WIDGETS
 from pgwidgets.sync.widget import Widget, build_all_widget_classes
+from pgwidgets.state_model import settle_callback
 from pgwidgets.tab_model import (TAB_MOVE_CALLBACKS,
                                  apply_tab_callback)
 from pgwidgets.method_types import (
@@ -550,6 +551,7 @@ class Session:
                         widget._state[spec[0]] = tuple(args)
                     else:
                         widget._state[spec] = args[0]
+                    settle_callback(widget, action)
             # ComboBox: a value committed with Enter in the browser may be
             # a new entry the browser appended to its list; mirror that
             # append so our _items (and thus get_index) stays consistent.
