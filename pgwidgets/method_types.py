@@ -393,6 +393,7 @@ STATE_KEY_DEFAULTS = {
     "expanding": (False, False),
     "enabled": True,
     "state": False,
+    "window_state": "normal",
     # HTMLMediaElement convention: 0.0 (muted) to 1.0 (full).
     "volume": 1.0,
 }

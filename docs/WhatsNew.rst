@@ -26,6 +26,8 @@ Recent changes — since ``v0.5.0``
   position of the child, which was lost when a browser reconnected.
 * Async sessions: fixed adding to a menu made by another one's
   ``add_name()`` or ``add_menu()``, which raised an ``AttributeError``.
+* TopLevel: ``get_window_state()`` is ``"normal"`` before the first change,
+  instead of ``None``.
 * TabWidget, StackWidget and MDIWidget: ``set_index()`` with an index that
   doesn't exist no longer changes what ``get_index()`` gives.
 * MDIWidget: new ``closable`` option (default ``True``), for sub-windows
