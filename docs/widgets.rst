@@ -131,16 +131,19 @@ GridBox
 
 Grid layout.
 
-- **Options:** ``rows``, ``columns``
+- **Options:** ``rows``, ``columns``, ``row_stretch``, ``column_stretch``
 - **Methods:** ``add_widget(child, row, col)``, ``set_spacing(px)``,
   ``set_row_spacing(px)``, ``set_column_spacing(px)``,
-  ``set_row_stretch(row, stretch)``, ``set_column_stretch(col, stretch)``
-  (these need a newer pgwidgets-js than 0.5.3),
+  ``set_row_stretch(row, stretch)``, ``set_column_stretch(col, stretch)``,
   ``get_row_column_count()``, ``get_widget_at_cell(row, col)``,
   ``insert_row(index, widgets)``, ``append_row(widgets)``,
   ``delete_row(index)``, ``insert_column(index, widgets)``,
   ``append_column(widgets)``, ``delete_column(index)``
 - **Callbacks:** ``child-added``, ``child-removed``
+
+The stretch of a row (or column) is its share of the extra space, relative to
+that of the others.  If it is set for some rows, those with 0 only get the
+height that they need.  The options take a list, e.g. ``row_stretch=[0, 1]``.
 
 FixedLayout
 ~~~~~~~~~~~
@@ -168,10 +171,12 @@ Frame
 
 Titled frame (group box).
 
-- **Options:** ``title``, ``title_pos`` (needs a newer pgwidgets-js than
-  0.5.3)
+- **Options:** ``title``, ``title_pos``
 - **Methods:** ``set_widget(child)``, ``set_title(text)``,
-  ``set_title_pos(pos)`` (from 0.0, at the left, to 1.0, at the right)
+  ``set_title_pos(pos)``
+
+``title_pos`` (default 0.1) says where the title is in the top line, from 0.0
+(at the left) to 1.0 (at the right).  Without a title, the line is unbroken.
 
 Expander
 ~~~~~~~~
@@ -467,7 +472,8 @@ TextEntrySet
 
 Text entry with a button.
 
-- **Options:** ``text``, ``value``, ``editable``, ``linehistory``
+- **Options:** ``text`` (of the entry), ``label`` (of the button, default
+  ``"Set"``), ``editable``, ``linehistory``
 - **Methods:** ``set_button_text(text)``, ``set_text(text)``, ``get_text()``,
   ``clear()``, ``set_editable(tf)``, ``set_length(numchars)``
 - **Callbacks:** ``activated``
@@ -602,8 +608,8 @@ Rotary dial control.
 
 The ``show_value`` option (default ``False``) displays the current value.
 ``show_value_position`` controls placement: ``'b'`` (below the knob,
-default), ``'t'`` (above the dial), ``'k'`` (on the knob), ``'ur'`` (upper right), ``'ul'`` (upper left), ``'lr'`` (lower right),
-``'ll'`` (lower left).  ``set_value_position(pos)`` changes it; ``'none'``
+default), ``'t'`` (above the dial), ``'k'`` (on the knob), ``'ur'`` (upper
+right), ``'ul'`` (upper left), ``'lr'`` (lower right), ``'ll'`` (lower left).  ``set_value_position(pos)`` changes it; ``'none'``
 hides the value.
 ``decimals`` sets fixed decimal places for the display (default: auto from step).
 The dial can be turned by dragging, with the mouse wheel or, when it has the

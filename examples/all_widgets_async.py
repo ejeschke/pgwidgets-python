@@ -616,7 +616,7 @@ async def main():
             elif name == "TextEntrySet":
                 content = await W.VBox(spacing=6, padding=8)
                 lbl = await W.Label("Press Enter or click Set.")
-                tes = await W.TextEntrySet(text="Set", value="Hello",
+                tes = await W.TextEntrySet(text="Hello", label="Set",
                                            linehistory=5)
 
                 async def on_tes(text):

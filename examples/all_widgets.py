@@ -528,7 +528,7 @@ def on_session(session):
         elif name == "TextEntrySet":
             content = W.VBox(spacing=6, padding=8)
             lbl = W.Label("Press Enter or click Set.")
-            tes = W.TextEntrySet(text="Set", value="Hello",
+            tes = W.TextEntrySet(text="Hello", label="Set",
                                  linehistory=5)
             tes.on("activated",
                    lambda text: lbl.set_text(f"Value: {text}"))

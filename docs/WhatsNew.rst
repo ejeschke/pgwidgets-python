@@ -1,16 +1,18 @@
 What's New
 ==========
 
-Recent changes — since ``v0.5.0``
+Recent changes — since ``v0.5.3``
 ---------------------------------
 
-* FileBrowser: the filters added with ``add_ext_filter()`` are now active
-  when the dialog opens (it used to show all files until the user chose a
-  filter).  With several categories, the first choice is all of them
-  combined; "All Files" is now the last one.
-* FileBrowser: ``set_mode("files")`` now lets the user select several
-  files; before, only ``mode="files"`` in the constructor did.
-* Requires pgwidgets-js >= 0.5.3.
+* Requires pgwidgets-js >= 0.6.0.  See also `What's New
+  <https://pgwidgets-js.readthedocs.io/en/latest/WhatsNew.html>`_ there: e.g.
+  a Dial has a new look, a ToolBar that is too small for its contents can be
+  scrolled, and minimized sub-windows no longer cover each other.
+* **Behavior changes** in pgwidgets-js: TreeView and TableView no longer make
+  ``selected`` if the program deselects something; ``set_state()`` of a
+  RadioButton no longer makes ``activated``, and a button that the user
+  deselects by selecting another one makes it, too; and ``set_font()`` of a
+  Frame sets the font of the title, and not of the contents.
 * SpinBox, Slider and Dial: ``get_value()`` now gives the value that the
   browser shows: within the limits (also after ``set_limits()``), and
   before the first change, when it was ``None``.
@@ -28,24 +30,35 @@ Recent changes — since ``v0.5.0``
   ``add_name()`` or ``add_menu()``, which raised an ``AttributeError``.
 * MDIWidget: ``move_child()`` and ``resize_child()`` also work before a
   browser connects, and a browser that connects later shows the sub-windows
-  with their position, size and state.  With a newer pgwidgets-js than
-  0.5.3 there are ``set_child_state()``, ``get_child_state()`` and
-  ``lower_child()``, and the callback ``window-state``.
-* Dial: with a newer pgwidgets-js than 0.5.3 there are the options ``marks``
-  and ``marks_only``, ``set_marks()`` and ``set_value_position()``.
-* Frame: with a newer pgwidgets-js than 0.5.3 there are the option
-  ``title_pos`` and ``set_title_pos()``.
-* GridBox: with a newer pgwidgets-js than 0.5.3 there are
-  ``set_row_stretch()`` and ``set_column_stretch()``.
-* Dialog: ``set_window_state()`` and ``get_window_state()``, as with a
-  TopLevel; Dial: ``wrap`` option and ``set_wrap()``.  (These need a newer
-  pgwidgets-js than 0.5.3.)
+  with their position, size and state.  New methods
+  ``set_child_state()``, ``get_child_state()`` and ``lower_child()``, and
+  callback ``window-state``.
+* Dial: new options ``wrap``, ``marks`` and ``marks_only``, and methods
+  ``set_wrap()``, ``set_marks()`` and ``set_value_position()``.
+* Frame: new option ``title_pos`` and method ``set_title_pos()``.
+* GridBox: new methods ``set_row_stretch()`` and ``set_column_stretch()``,
+  and options ``row_stretch`` and ``column_stretch``.
+* Dialog: new methods ``raise_()``, ``lower()``, ``set_window_state()`` and
+  ``get_window_state()``, as with a TopLevel.
+* TopLevel: new window state ``"fullscreen"``.
+* TextEntry and TextEntrySet: new method ``set_editable()``.
 * TopLevel: a window that is maximized is no longer moved to its normal
   position when a browser reconnects.
 * TopLevel: ``get_window_state()`` is ``"normal"`` before the first change,
   instead of ``None``.
 * TabWidget, StackWidget and MDIWidget: ``set_index()`` with an index that
   doesn't exist no longer changes what ``get_index()`` gives.
+
+Recent changes — since ``v0.5.0``
+---------------------------------
+
+* FileBrowser: the filters added with ``add_ext_filter()`` are now active
+  when the dialog opens (it used to show all files until the user chose a
+  filter).  With several categories, the first choice is all of them
+  combined; "All Files" is now the last one.
+* FileBrowser: ``set_mode("files")`` now lets the user select several
+  files; before, only ``mode="files"`` in the constructor did.
+* Requires pgwidgets-js >= 0.5.3.
 * MDIWidget: new ``closable`` option (default ``True``), for sub-windows
   without a close button.
 * MDIWidget: **behavior change** -- ``page-close`` no longer closes the
