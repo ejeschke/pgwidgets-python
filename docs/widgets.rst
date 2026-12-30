@@ -347,7 +347,8 @@ optional row of buttons at the bottom.
 - **Args:** ``title``, ``buttons``
 - **Options:** ``autoclose``, ``resizable``, ``moveable``, ``modal``
 - **Methods:** ``add_widget(child, stretch)``, ``insert_widget(index, child, stretch)``,
-  ``set_spacing(gap)``, ``popup(x, y)``, ``set_modal(tf)``
+  ``set_spacing(gap)``, ``popup(x, y)``, ``set_modal(tf)``,
+  ``raise_()``
 - **Callbacks:** ``child-added``, ``child-removed``, ``activated`` -- fires with the button value when clicked.
 
 Add content directly to the dialog using ``add_widget()``. The content area
