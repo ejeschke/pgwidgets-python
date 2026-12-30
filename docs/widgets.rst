@@ -166,8 +166,10 @@ Frame
 
 Titled frame (group box).
 
-- **Options:** ``title``
-- **Methods:** ``set_widget(child)``, ``set_title(text)``
+- **Options:** ``title``, ``title_pos`` (needs a newer pgwidgets-js than
+  0.5.3)
+- **Methods:** ``set_widget(child)``, ``set_title(text)``,
+  ``set_title_pos(pos)`` (from 0.0, at the left, to 1.0, at the right)
 
 Expander
 ~~~~~~~~

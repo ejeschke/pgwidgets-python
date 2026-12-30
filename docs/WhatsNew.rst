@@ -33,6 +33,8 @@ Recent changes — since ``v0.5.0``
   ``lower_child()``, and the callback ``window-state``.
 * Dial: with a newer pgwidgets-js than 0.5.3 there are the options ``marks``
   and ``marks_only``, ``set_marks()`` and ``set_value_position()``.
+* Frame: with a newer pgwidgets-js than 0.5.3 there are the option
+  ``title_pos`` and ``set_title_pos()``.
 * Dialog: ``set_window_state()`` and ``get_window_state()``, as with a
   TopLevel; Dial: ``wrap`` option and ``set_wrap()``.  (These need a newer
   pgwidgets-js than 0.5.3.)
