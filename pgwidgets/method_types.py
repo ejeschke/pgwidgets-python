@@ -205,6 +205,7 @@ WIDGET_CALLBACK_SYNC = {
     "TabWidget": {"page-switch": [(1, "index")]},
     "StackWidget": {"page-switch": [(1, "index")]},
     "TopLevel": {"window-state": "window_state"},
+    "Dialog": {"window-state": "window_state"},
 }
 
 # Methods that create content from non-Widget args and must be
@@ -241,6 +242,9 @@ CHILD_SELECT_METHODS = {
 POST_CHILDREN_STATE_KEYS = {"sizes", "index", "_collapsed_paths",
                             "_expanded_paths", "_sort", "scroll_position",
                             "scroll_percent",
+                            # after the position and size, which are
+                            # those of the normal state
+                            "window_state",
                             # Tree/table colour overrides.  Unlike the row
                             # data -- which folds into the tree/rows model
                             # and is replayed by the bulk setter -- these

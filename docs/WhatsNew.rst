@@ -26,6 +26,11 @@ Recent changes — since ``v0.5.0``
   position of the child, which was lost when a browser reconnected.
 * Async sessions: fixed adding to a menu made by another one's
   ``add_name()`` or ``add_menu()``, which raised an ``AttributeError``.
+* Dialog: ``set_window_state()`` and ``get_window_state()``, as with a
+  TopLevel; Dial: ``wrap`` option and ``set_wrap()``.  (These need a newer
+  pgwidgets-js than 0.5.3.)
+* TopLevel: a window that is maximized is no longer moved to its normal
+  position when a browser reconnects.
 * TopLevel: ``get_window_state()`` is ``"normal"`` before the first change,
   instead of ``None``.
 * TabWidget, StackWidget and MDIWidget: ``set_index()`` with an index that

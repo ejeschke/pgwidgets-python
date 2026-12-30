@@ -348,8 +348,10 @@ optional row of buttons at the bottom.
 - **Options:** ``autoclose``, ``resizable``, ``moveable``, ``modal``
 - **Methods:** ``add_widget(child, stretch)``, ``insert_widget(index, child, stretch)``,
   ``set_spacing(gap)``, ``popup(x, y)``, ``set_modal(tf)``,
-  ``raise_()``
-- **Callbacks:** ``child-added``, ``child-removed``, ``activated`` -- fires with the button value when clicked.
+  ``raise_()``, ``lower()``, ``set_window_state(state)``,
+  ``get_window_state()``
+- **Callbacks:** ``child-added``, ``child-removed``, ``activated`` -- fires with the button value when clicked,
+  ``window-state``
 
 Add content directly to the dialog using ``add_widget()``. The content area
 is a vertical box layout, so children stack top-to-bottom with optional
@@ -580,8 +582,8 @@ Dial
 Rotary dial control.
 
 - **Options:** ``track``, ``dtype``, ``min``, ``max``, ``step``, ``value``,
-  ``show_value``, ``show_value_position``, ``decimals``
-- **Methods:** ``set_value(num)``, ``get_value()``,
+  ``show_value``, ``show_value_position``, ``decimals``, ``wrap``
+- **Methods:** ``set_value(num)``, ``get_value()``, ``set_wrap(tf)``,
   ``set_limits(minval, maxval, incrval)``, ``set_tracking(track)``,
   ``set_decimals(num)``, ``set_knob_diameter(len_px)``, ``set_icon(url, size)``
 - **Callbacks:** ``activated``
@@ -591,6 +593,9 @@ The ``show_value`` option (default ``False``) displays the current value.
 ``'ur'`` (upper right), ``'ul'`` (upper left), ``'lr'`` (lower right),
 ``'ll'`` (lower left).
 ``decimals`` sets fixed decimal places for the display (default: auto from step).
+The dial can be turned by dragging, with the mouse wheel or, when it has the
+focus, with the arrow, page up, page down, home and end keys.  With ``wrap``
+(default ``False``), a further step from one limit goes to the other one.
 
 ScrollBar
 ~~~~~~~~~

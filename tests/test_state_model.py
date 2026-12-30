@@ -227,3 +227,13 @@ def test_index_that_does_not_exist(mk, js_class):
     for index in (2, -1):
         mk.call(w, 'set_index', index)
         assert w.get_index() == 1
+
+
+@pytest.mark.parametrize('js_class', ['TopLevel', 'Dialog'])
+def test_window_state(mk, js_class):
+    w = mk.make(js_class)
+    if not hasattr(w, 'set_window_state'):
+        pytest.skip("needs a newer pgwidgets-js")
+    assert w.get_window_state() == 'normal'
+    mk.call(w, 'set_window_state', 'maximized')
+    assert w.get_window_state() == 'maximized'
