@@ -441,7 +441,7 @@ Single-line text input.
 
 - **Options:** ``text``, ``editable``, ``linehistory``, ``password``
 - **Methods:** ``set_text(text)``, ``get_text()``, ``clear()``,
-  ``set_length(numchars)``
+  ``set_editable(tf)``, ``set_length(numchars)``
 - **Callbacks:** ``activated`` -- fires with the entered text.
 
 .. code-block:: python
@@ -456,7 +456,7 @@ Text entry with a button.
 
 - **Options:** ``text``, ``value``, ``editable``, ``linehistory``
 - **Methods:** ``set_button_text(text)``, ``set_text(text)``, ``get_text()``,
-  ``clear()``, ``set_length(numchars)``
+  ``clear()``, ``set_editable(tf)``, ``set_length(numchars)``
 - **Callbacks:** ``activated``
 
 TextArea
