@@ -53,10 +53,24 @@ def _get_limits(widget):
             _first(limits[2], state.get("step"), 1))
 
 
+def _get_dial_stops(widget, lo, hi):
+    """Return the only values that a Dial goes to, sorted; empty if there
+    is no such restriction."""
+    if widget._js_class != "Dial" or not widget._state.get("marks_only"):
+        return []
+    values = [mark[0] if isinstance(mark, (tuple, list)) else mark
+              for mark in widget._state.get("marks") or []]
+    return sorted(value for value in values if lo <= value <= hi)
+
+
 def _limit_value(widget, value):
     """Return `value` as the browser changes it: within the limits, and
     rounded according to the data type (and the step, for a Slider)."""
     lo, hi, step = _get_limits(widget)
+    stops = _get_dial_stops(widget, lo, hi)
+    if stops:
+        # (the first of those that are equally close)
+        return min(stops, key=lambda stop: abs(stop - value))
     value = min(hi, max(lo, value))
     if widget._js_class == "Slider" and step > 0:
         # an <input type="range"> only takes values that are on a step
@@ -134,6 +148,14 @@ def store_setter_state(widget, state_key, args):
         state["limits"] = value
         # NOTE: recorded after the limits, as they are replayed in this
         # order when a browser connects
+        state.pop("value", None)
+        state["value"] = _limit_value(widget, cur_value)
+
+    elif js_class == "Dial" and state_key == "marks":
+        cur_value = _numeric_get_value(widget)
+        # NOTE: a tuple would be replayed as several arguments
+        value = state["marks"] = list(value or [])
+        # (as for the limits)
         state.pop("value", None)
         state["value"] = _limit_value(widget, cur_value)
 

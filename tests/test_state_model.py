@@ -279,3 +279,23 @@ def test_mdi_children(mk):
         mdi.set_child_state(one, 'huge')
     mk.call(mdi, 'lower_child', one)
     assert mk.session._sent[-1] == ('lower_child', (one,))
+
+
+def test_dial_marks(mk):
+    if 'marks' not in WIDGETS['Dial']['options']:
+        pytest.skip("needs a newer pgwidgets-js")
+    w = mk.make('Dial', marks_only=True, value=0)
+    mk.call(w, 'set_limits', 0, 10, 1)
+    mk.call(w, 'set_marks', ((1, 'U'), (2, 'B'), 6))
+    assert w.get_value() == 1
+    mk.call(w, 'set_value', 5)
+    assert w.get_value() == 6
+    # replayed in this order, and the marks as one argument
+    assert list(w._state)[-3:] == ['limits', 'marks', 'value']
+    assert w._state['marks'] == [(1, 'U'), (2, 'B'), 6]
+    # one that isn't within the limits
+    mk.call(w, 'set_limits', 0, 5, 1)
+    assert w.get_value() == 2
+    mk.call(w, 'set_marks', None)
+    mk.call(w, 'set_value', 4)
+    assert w.get_value() == 4

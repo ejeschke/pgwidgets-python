@@ -588,20 +588,33 @@ Dial
 Rotary dial control.
 
 - **Options:** ``track``, ``dtype``, ``min``, ``max``, ``step``, ``value``,
-  ``show_value``, ``show_value_position``, ``decimals``, ``wrap``
+  ``show_value``, ``show_value_position``, ``decimals``, ``wrap``,
+  ``marks``, ``marks_only``
 - **Methods:** ``set_value(num)``, ``get_value()``, ``set_wrap(tf)``,
   ``set_limits(minval, maxval, incrval)``, ``set_tracking(track)``,
+  ``set_marks(marks)``, ``set_value_position(pos)``,
   ``set_decimals(num)``, ``set_knob_diameter(len_px)``, ``set_icon(url, size)``
 - **Callbacks:** ``activated``
 
 The ``show_value`` option (default ``False``) displays the current value.
-``show_value_position`` controls placement: ``'b'`` (bottom, default),
-``'ur'`` (upper right), ``'ul'`` (upper left), ``'lr'`` (lower right),
-``'ll'`` (lower left).
+``show_value_position`` controls placement: ``'b'`` (below the knob,
+default), ``'t'`` (above the dial), ``'k'`` (on the knob), ``'ur'`` (upper right), ``'ul'`` (upper left), ``'lr'`` (lower right),
+``'ll'`` (lower left).  ``set_value_position(pos)`` changes it; ``'none'``
+hides the value.
 ``decimals`` sets fixed decimal places for the display (default: auto from step).
 The dial can be turned by dragging, with the mouse wheel or, when it has the
 focus, with the arrow, page up, page down, home and end keys.  With ``wrap``
-(default ``False``), a further step from one limit goes to the other one.
+(default ``False``), a further step from one limit goes to the other one, and
+the dial goes all the way around.
+
+``marks`` is a list of the values to mark around the dial, or of ``(value,
+label)`` pairs.  With ``marks_only`` (default ``False``) the dial only goes to
+those values, and shows their labels:
+
+.. code-block:: python
+
+   dial = Widgets.Dial(min=0, max=2, show_value=True, marks_only=True,
+                       marks=[(0, "U"), (1, "B"), (2, "V")])
 
 ScrollBar
 ~~~~~~~~~
