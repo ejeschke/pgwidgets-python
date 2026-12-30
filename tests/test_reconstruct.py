@@ -8,6 +8,8 @@ messages to recreate the UI in a newly connected browser.
 
 import threading
 
+import pytest
+
 from pgwidgets.sync.application import Application, Session
 from pgwidgets.sync.widget import build_all_widget_classes
 
@@ -578,6 +580,25 @@ class TestReconstructClosedChildren:
 
         assert self._added_children(s, mdi) == [lbl.wid], \
             "page-close alone should leave the sub-window to the application"
+
+    def test_mdi_window_state_is_replayed(self):
+        s = _make_session()
+        W = s.get_widgets()
+        mdi = W.MDIWidget()
+        if not hasattr(mdi, "set_child_state"):
+            pytest.skip("needs a newer pgwidgets-js")
+        lbl = W.Label("one")
+        mdi.add_widget(lbl, {"title": "One"})
+        # the user maximizes the sub-window
+        s._dispatch_callback(mdi.wid, "window-state", {"__wid__": lbl.wid},
+                             "maximized")
+        assert mdi.get_child_state(lbl) == "maximized"
+
+        s.start_recording()
+        s.reconstruct()
+        s.stop_recording()
+        (call,) = [m for m in s._recorded if m.get("method") == "add_widget"]
+        assert call["args"][1] == {"title": "One", "state": "maximized"}
 
 
 class TestDependentState:

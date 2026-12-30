@@ -30,6 +30,8 @@ from pgwidgets._json import JsonEncoder
 from pgwidgets.defs import WIDGETS
 from pgwidgets.sync.widget import Widget, build_all_widget_classes
 from pgwidgets.state_model import settle_callback
+from pgwidgets.mdi_model import (MDI_CALLBACKS, apply_mdi_callback,
+                                 store_geometry)
 from pgwidgets.tab_model import (TAB_MOVE_CALLBACKS,
                                  apply_tab_callback)
 from pgwidgets.method_types import (
@@ -521,19 +523,8 @@ class Session:
                 # so reconstruction replays with the current pos/size.
                 content = getattr(widget, '_child_content', None)
                 if content is not None and content._parent is not None:
-                    for entry in content._parent._children:
-                        ch, ex_args = entry[0], entry[1]
-                        if ch is content and ex_args:
-                            opts = ex_args[0]
-                            if isinstance(opts, dict):
-                                val = widget._state[state_key]
-                                if state_key == "position":
-                                    opts["x"] = val[0]
-                                    opts["y"] = val[1]
-                                elif state_key == "size":
-                                    opts["width"] = val[0]
-                                    opts["height"] = val[1]
-                            break
+                    store_geometry(content._parent, content, state_key,
+                                   widget._state[state_key])
         # Per-widget-class sync: e.g. Slider.activated -> value
         widget = self._widget_map.get(wid)
         if widget is not None:
@@ -622,6 +613,10 @@ class Session:
         # other browsers
         if action in TAB_MOVE_CALLBACKS:
             apply_tab_callback(self, wid, action, args)
+
+        # Sub-windows of an MDIWidget
+        if action in MDI_CALLBACKS:
+            apply_mdi_callback(self, wid, action, args)
 
         key = f"{wid}:{action}"
         handlers = self._callbacks.get(key)

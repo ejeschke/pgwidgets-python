@@ -10,6 +10,7 @@ import pytest
 
 from pgwidgets.async_ import widget as async_widget
 from pgwidgets.defs import WIDGETS
+from pgwidgets.mdi_model import store_geometry
 from pgwidgets.state_model import settle_callback
 from pgwidgets.sync import widget as sync_widget
 
@@ -237,3 +238,44 @@ def test_window_state(mk, js_class):
     assert w.get_window_state() == 'normal'
     mk.call(w, 'set_window_state', 'maximized')
     assert w.get_window_state() == 'maximized'
+
+
+def test_mdi_children(mk):
+    """What is done to a sub-window is replayed to the next browser."""
+    mdi, one, two = [mk.make(name) for name in ('MDIWidget', 'Label', 'Label')]
+    if not hasattr(mdi, 'set_child_state'):
+        pytest.skip("needs a newer pgwidgets-js")
+    mk.call(mdi, 'add_widget', one, dict(title='One'))
+    mk.call(mdi, 'add_widget', two, dict(title='Two'))
+
+    def options():
+        assert [entry[0] for entry in mdi._children] == [one, two]
+        assert mdi._children[1][1] == (dict(title='Two'),)
+        return mdi._children[0][1][0]
+
+    assert mdi.get_child_state(one) == 'normal'
+    mk.call(mdi, 'move_child', one, 10, 20)
+    mk.call(mdi, 'resize_child', one, 200, 100)
+    mk.call(mdi, 'set_child_state', one, 'maximized')
+    assert mdi.get_child_state(one) == 'maximized'
+    # what the browser reports now isn't the geometry to go back to
+    store_geometry(mdi, one, 'size', (800, 600))
+    assert options() == dict(title='One', x=10, y=20, width=200, height=100,
+                             state='maximized')
+    # moving restores a maximized window, but not a minimized one
+    mk.call(mdi, 'move_child', one, 30, 40)
+    assert mdi.get_child_state(one) == 'normal'
+    mk.call(mdi, 'set_child_state', one, 'minimized')
+    mk.call(mdi, 'move_child', one, 50, 60)
+    assert mdi.get_child_state(one) == 'minimized'
+    assert (options()['x'], options()['y']) == (30, 40)
+    mk.call(mdi, 'cascade_windows')
+    assert mdi.get_child_state(one) == 'normal'
+    store_geometry(mdi, one, 'size', (300, 200))
+    store_geometry(mdi, one, 'position', (5, 6))
+    assert options() == dict(title='One', x=5, y=6, width=300, height=200,
+                             state='normal')
+    with pytest.raises(ValueError):
+        mdi.set_child_state(one, 'huge')
+    mk.call(mdi, 'lower_child', one)
+    assert mk.session._sent[-1] == ('lower_child', (one,))

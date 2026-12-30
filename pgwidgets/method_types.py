@@ -20,6 +20,7 @@ ACTION = "action"
 JS_ONLY = "js_only"
 
 from pgwidgets.state_model import STATE_CUSTOM_METHODS  # noqa: E402
+from pgwidgets.mdi_model import MDI_CUSTOM_METHODS  # noqa: E402
 from pgwidgets.tab_model import TAB_CUSTOM_METHODS  # noqa: E402
 
 # -- Explicit overrides (take precedence over conventions) --
@@ -132,7 +133,7 @@ ACTION_METHODS = {
     "append_text", "insert_alpha", "delete_alpha",
     # TabWidget/MDI child management
     "show_widget",
-    "move", "move_child", "resize_child",
+    "move", "move_child", "resize_child", "lower_child",
     "highlight_tab",
     # Splitter per-child
     "set_minimum_size",
@@ -605,6 +606,9 @@ CUSTOM_METHODS = {
 
 # tab insertion and moves keep the tab order (see pgwidgets.tab_model)
 CUSTOM_METHODS.update(TAB_CUSTOM_METHODS)
+
+# what is done to a sub-window (see pgwidgets.mdi_model)
+CUSTOM_METHODS.update(MDI_CUSTOM_METHODS)
 
 # state that depends on more than the last call (see pgwidgets.state_model)
 CUSTOM_METHODS.update(STATE_CUSTOM_METHODS)

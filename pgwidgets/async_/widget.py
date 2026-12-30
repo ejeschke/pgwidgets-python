@@ -16,6 +16,7 @@ from pgwidgets.defs import WIDGETS, CALLBACK_METHODS, WIDGET_METHODS, CONTAINER_
 from pgwidgets.state_model import (delete_item, settle_items,
                                    store_setter_state)
 from pgwidgets.tab_model import TAB_MOVE_CALLBACKS
+from pgwidgets.mdi_model import MDI_CALLBACKS
 from pgwidgets.method_types import (
     classify_method, SETTER, GETTER, CHILD, ACTION, JS_ONLY,
     FIXED_SETTERS, CLEAR_RESETS, ITEM_LIST_CONFIG,
@@ -272,6 +273,12 @@ class Widget:
         # Tabs dragged by the user (TabWidget page-move/page-reorder)
         for action in TAB_MOVE_CALLBACKS:
             if action in all_callbacks:
+                await session._listen(wid, action, lambda wid, *a: None)
+                self._auto_sync_actions.add(action)
+
+        # Sub-windows minimized, maximized or restored by the user
+        if js_class == "MDIWidget":
+            for action in MDI_CALLBACKS:
                 await session._listen(wid, action, lambda wid, *a: None)
                 self._auto_sync_actions.add(action)
 

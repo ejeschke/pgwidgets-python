@@ -261,9 +261,15 @@ Multiple-document interface container.
   ``set_resistance(value)``, ``get_subwindows()``,
   ``move_child(child, x, y)``, ``resize_child(child, width, height)``,
   ``get_child_size(child)``, ``get_child_position(child)``,
-  ``index_of(child)``, ``index_to_widget(index)``,
+  ``set_child_state(child, state)``, ``get_child_state(child)``,
+  ``lower_child(child)``, ``index_of(child)``, ``index_to_widget(index)``,
   ``set_tab_title(child, title)``
-- **Callbacks:** ``child-added``, ``child-removed``, ``page-switch``, ``page-close``, ``scrolled``
+- **Callbacks:** ``child-added``, ``child-removed``, ``page-switch``, ``page-close``,
+  ``window-state``, ``scrolled``
+
+The state of a sub-window is ``"normal"``, ``"minimized"`` or
+``"maximized"``.  When the user changes it, ``window-state`` fires with the
+child and the new state.
 
 Clicking the close button of a sub-window (or Close in its menu) only
 fires ``page-close``: the sub-window stays until the application closes
@@ -276,7 +282,7 @@ application can ask the user first, or keep the sub-window:
    mdi.on("page-close", lambda child: mdi.close_child(child))
 
 ``add_widget(child, options)`` accepts an options dict with keys
-``title``, ``width``, ``height``, ``icon_url``, ``x``, ``y``, and
+``title``, ``width``, ``height``, ``icon_url``, ``x``, ``y``, ``state``, and
 ``shadeable`` (default ``True``).  When ``shadeable`` is true the
 sub-window's right-click context menu offers Shade/Unshade and
 double-clicking the title bar toggles it.  The active (topmost)

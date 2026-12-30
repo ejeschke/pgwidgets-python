@@ -26,6 +26,11 @@ Recent changes — since ``v0.5.0``
   position of the child, which was lost when a browser reconnected.
 * Async sessions: fixed adding to a menu made by another one's
   ``add_name()`` or ``add_menu()``, which raised an ``AttributeError``.
+* MDIWidget: ``move_child()`` and ``resize_child()`` also work before a
+  browser connects, and a browser that connects later shows the sub-windows
+  with their position, size and state.  With a newer pgwidgets-js than
+  0.5.3 there are ``set_child_state()``, ``get_child_state()`` and
+  ``lower_child()``, and the callback ``window-state``.
 * Dialog: ``set_window_state()`` and ``get_window_state()``, as with a
   TopLevel; Dial: ``wrap`` option and ``set_wrap()``.  (These need a newer
   pgwidgets-js than 0.5.3.)
