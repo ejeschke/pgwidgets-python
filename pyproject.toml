@@ -14,7 +14,7 @@ authors = [
     {name = "PGWidgets Developers"},
 ]
 dependencies = [
-    "pgwidgets-js>=0.5.3",
+    "pgwidgets-js>=0.6.0",
     "websockets>=12",
 ]
 keywords = ["widgets", "ui", "gui", "websocket", "browser"]
