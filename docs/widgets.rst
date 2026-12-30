@@ -134,6 +134,8 @@ Grid layout.
 - **Options:** ``rows``, ``columns``
 - **Methods:** ``add_widget(child, row, col)``, ``set_spacing(px)``,
   ``set_row_spacing(px)``, ``set_column_spacing(px)``,
+  ``set_row_stretch(row, stretch)``, ``set_column_stretch(col, stretch)``
+  (these need a newer pgwidgets-js than 0.5.3),
   ``get_row_column_count()``, ``get_widget_at_cell(row, col)``,
   ``insert_row(index, widgets)``, ``append_row(widgets)``,
   ``delete_row(index)``, ``insert_column(index, widgets)``,

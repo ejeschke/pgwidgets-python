@@ -195,6 +195,29 @@ def test_grid(mk):
     assert e._parent is None
 
 
+def test_grid_stretch(mk):
+    grid = mk.make('GridBox', rows=2, columns=2)
+    options = grid._constructor_options
+    mk.call(grid, 'set_row_stretch', 1, 1)
+    # a row that doesn't exist yet
+    mk.call(grid, 'set_row_stretch', 2, 2)
+    mk.call(grid, 'set_column_stretch', 0, 3)
+    assert options['row_stretch'] == [0, 1, 2]
+    assert options['column_stretch'] == [3]
+    mk.call(grid, 'append_row', [])
+    assert options['row_stretch'] == [0, 1, 2]
+    # it moves with the row
+    mk.call(grid, 'insert_row', 1)
+    assert options['row_stretch'] == [0, 0, 1, 2]
+    mk.call(grid, 'delete_row', 2)
+    assert options['row_stretch'] == [0, 0, 2]
+    mk.call(grid, 'insert_column', 0)
+    assert options['column_stretch'] == [0, 3]
+    for args in ((-1, 1), (0, -1)):
+        with pytest.raises(ValueError):
+            mk.call(grid, 'set_row_stretch', *args)
+
+
 def test_grid_delete_out_of_range(mk):
     grid = mk.make('GridBox', rows=2, columns=2)
     for method in ('delete_row', 'delete_column'):

@@ -286,6 +286,44 @@ def _set_grid_size(widget, rows, columns):
     widget._constructor_options.update(size)
 
 
+_GRID_STRETCH = ("row_stretch", "column_stretch")
+
+
+def _get_grid_stretch(widget, axis):
+    return list(widget._constructor_options.get(_GRID_STRETCH[axis]) or [])
+
+
+def _set_grid_stretch(widget, axis, stretch):
+    # NOTE: only in the options, with which the grid is created when a
+    # browser connects
+    widget._constructor_options[_GRID_STRETCH[axis]] = stretch
+
+
+def _grid_change_stretch(widget, axis, index, value):
+    """Record the stretch of a row (axis 0) or column (axis 1)."""
+    if index < 0 or value < 0:
+        raise ValueError("invalid index or stretch: {}, {}".format(
+            index, value))
+    stretch = _get_grid_stretch(widget, axis)
+    stretch += [0] * (index + 1 - len(stretch))
+    stretch[index] = value
+    _set_grid_stretch(widget, axis, stretch)
+
+
+def _grid_set_row_stretch(self, row, stretch):
+    """set_row_stretch(row, stretch): set the share of the extra height that
+    a row gets (0 for none)."""
+    _grid_change_stretch(self, 0, row, stretch)
+    return self._call("set_row_stretch", row, stretch)
+
+
+def _grid_set_column_stretch(self, col, stretch):
+    """set_column_stretch(col, stretch): set the share of the extra width
+    that a column gets (0 for none)."""
+    _grid_change_stretch(self, 1, col, stretch)
+    return self._call("set_column_stretch", col, stretch)
+
+
 def _grid_put(widget, child, row, col):
     """Record that `child` is added in a cell, in place of the one there."""
     rows, columns = _get_grid_size(widget)
@@ -337,6 +375,10 @@ def _grid_add_widget(self, child, row, col):
 def _grid_insert(widget, axis, index, widgets):
     _grid_shift(widget, axis, index, 1)
     size = list(_get_grid_size(widget))
+    stretch = _get_grid_stretch(widget, axis)
+    if index < min(size[axis], len(stretch)):
+        stretch.insert(index, 0)
+        _set_grid_stretch(widget, axis, stretch)
     size[axis] += 1
     _set_grid_size(widget, *size)
     for i, child in enumerate(widgets or []):
@@ -352,6 +394,10 @@ def _grid_delete(widget, axis, index):
         if entry[1][axis] == index:
             _drop_child(widget, entry[0])
     _grid_shift(widget, axis, index + 1, -1)
+    stretch = _get_grid_stretch(widget, axis)
+    if index < len(stretch):
+        del stretch[index]
+        _set_grid_stretch(widget, axis, stretch)
     size[axis] = max(1, size[axis] - 1)
     _set_grid_size(widget, *size)
 
@@ -415,6 +461,8 @@ STATE_CUSTOM_METHODS = {
     ("ButtonBox", "insert_widget"): _box_insert_widget,
     ("Dialog", "insert_widget"): _box_insert_widget,
     ("GridBox", "add_widget"): _grid_add_widget,
+    ("GridBox", "set_row_stretch"): _grid_set_row_stretch,
+    ("GridBox", "set_column_stretch"): _grid_set_column_stretch,
     ("GridBox", "insert_row"): _grid_insert_row,
     ("GridBox", "append_row"): _grid_append_row,
     ("GridBox", "delete_row"): _grid_delete_row,
